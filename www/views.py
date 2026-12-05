@@ -429,6 +429,3 @@ def api(request, slug=None):
     }
         
     return JsonResponse({"data": artJson}, status=200)
-
-def aart(request):
-    return render(request, "aart.html")
