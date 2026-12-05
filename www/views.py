@@ -223,6 +223,41 @@ def thesis(request):
         "pageRange": range(1, paginator.num_pages + 1)
     })
 
+def sophia(request):
+    try:
+        thesisCat = Category.objects.get(name="sofia")
+    except Category.DoesNotExist:
+        logger.error("Sophia: category master do not exist.")
+        return render(request, "404.html", {"active": "404"})
+    
+    posts = Post.objects.filter(category=thesisCat).filter(published=True).order_by('slug')
+
+    page = request.GET.get('page')
+    if page is None or page == "":
+        page = 1
+    else:
+        try:
+            page = int(page)
+        except ValueError:
+            page = 1
+
+    paginator = Paginator(posts, 5)
+    try:
+        posts = paginator.page(page)
+    except PageNotAnInteger:
+        posts = paginator.page(1)
+    except EmptyPage:
+        posts = paginator.page(paginator.num_pages)
+
+    return render(request, "sophia.html", {
+        "posts": posts,
+        "active": "sofia",
+        "prevPage": page - 1 if page > 1 else None,
+        "nextPage": page + 1 if page < paginator.num_pages else None,
+        "activePage": page if page else 1,
+        "pageRange": range(1, paginator.num_pages + 1)
+    })
+
 def post(request, slug):
     try:
         post = Post.objects.get(slug=slug)
